@@ -72,6 +72,7 @@ Skills live in [`skills/`](skills).
 
 | Skill | Description |
 | ----- | ----------- |
+| [checkup](skills/checkup/SKILL.md) | Audits, prunes, and maintains an agent's engineering setup — rules, skills, memory, hooks, MCP, project docs, and verifiers — with a read-only inventory before any edits. |
 | [get-me](skills/get-me/SKILL.md) | Confirms intent when requested or when different interpretations would change the outcome. Restates the goal in plain language and waits for confirmation. |
 | [pinpoint](skills/pinpoint/SKILL.md) | Diagnoses observed failures and regressions. Connects causes to symptoms with evidence and identifies the most informative check when explanations compete. |
 | [skills-design](skills/skills-design/SKILL.md) | Designs and reviews Agent Skills by clarifying when they apply, writing the minimum sufficient guidance, and testing their effect on real tasks. |
