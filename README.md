@@ -73,6 +73,7 @@ Skills live in [`skills/`](skills).
 | Skill | Description |
 | ----- | ----------- |
 | [checkup](skills/checkup/SKILL.md) | Audits, prunes, and maintains an agent's engineering setup — rules, skills, memory, hooks, MCP, project docs, and verifiers — with a read-only inventory before any edits. |
+| [first-look](skills/first-look/SKILL.md) | Runs a clean-context first-time-user test of an app or feature set, then analyzes the experience report for mental-model mismatches and interaction-design problems. |
 | [get-me](skills/get-me/SKILL.md) | Confirms intent when requested or when different interpretations would change the outcome. Restates the goal in plain language and waits for confirmation. |
 | [pinpoint](skills/pinpoint/SKILL.md) | Diagnoses observed failures and regressions. Connects causes to symptoms with evidence and identifies the most informative check when explanations compete. |
 | [proto-ui](skills/proto-ui/SKILL.md) | Builds an interactive HTML prototype with a clean product UI, connector-line annotations for developers, and an optional step walkthrough. |
