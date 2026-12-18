@@ -75,6 +75,7 @@ cp -r skills/<skill-name> ~/.claude/skills/
 | [checkup](skills/checkup/SKILL.md) | 全面体检、瘦身和维护智能体的工程配置——覆盖规则、技能、记忆、hooks、MCP、工程文档与自动化校验，先只读盘点再按确认修改。 |
 | [get-me](skills/get-me/SKILL.md) | 在用户要求先确认意图，或不同理解会改变结果时，用平实语言复述目标，等待确认后再执行。 |
 | [pinpoint](skills/pinpoint/SKILL.md) | 诊断已观察到的故障和回归，用证据说明原因如何导致症状；有多种可能解释时，找出最能区分它们的检查。 |
+| [proto-ui](skills/proto-ui/SKILL.md) | 构建可交互的 HTML 原型：呈现真实的产品界面，并提供面向开发者的连线批注与按需的步骤漫游。 |
 | [skills-design](skills/skills-design/SKILL.md) | 设计和审查 Agent Skills，明确技能何时适用，编写最小充分的指令，并用真实任务验证效果。 |
 | [sniff](skills/sniff/SKILL.md) | 对指定代码或未提交改动做轻量静态审查，只报告证据充分、值得修复的明显缺陷，不臆测问题。 |
 

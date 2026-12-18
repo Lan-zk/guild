@@ -1,0 +1,566 @@
+/*
+ * proto-ui annotation layer runtime styles.
+ * Inline this file inside <style id="proto-ui-style"> in the prototype HTML.
+ * All chrome is neutral and scoped under .proto-ui-* / #proto-ui-* so it never
+ * changes the prototype's own visual style.
+ */
+
+/* Views are managed by the runtime: only the active view is shown. */
+.proto-view[hidden] {
+  display: none !important;
+}
+
+/* ---------- Clean-mode entry button ---------- */
+
+.proto-ui-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.proto-ui-toggle:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.proto-ui-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.proto-ui-toggle[hidden] {
+  display: none !important;
+}
+
+.proto-ui-toggle-key {
+  font-size: 10px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+/* ---------- Annotation mode overlay ---------- */
+
+.proto-ui-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: #e9ebef;
+  color: #1f2937;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.proto-ui-overlay *,
+.proto-ui-overlay *::before,
+.proto-ui-overlay *::after {
+  box-sizing: border-box;
+}
+
+.proto-ui-overlay[hidden] {
+  display: none !important;
+}
+
+.proto-ui-overlay [hidden] {
+  display: none !important;
+}
+
+/* ---------- Top bar ---------- */
+
+.proto-ui-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(8px);
+  z-index: 8;
+}
+
+.proto-ui-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.proto-ui-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.proto-ui-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1f2937;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.proto-ui-btn:hover {
+  background: #f3f4f6;
+}
+
+.proto-ui-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.proto-ui-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: #ffffff;
+}
+
+.proto-ui-btn-primary {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+}
+
+.proto-ui-btn-primary:hover {
+  background: #1f2937;
+}
+
+/* ---------- Screen / state index ---------- */
+
+.proto-ui-index {
+  position: absolute;
+  top: 54px;
+  right: 16px;
+  width: 250px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.18);
+  z-index: 9;
+  pointer-events: auto;
+}
+
+.proto-ui-index-group + .proto-ui-index-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.proto-ui-index-title {
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.proto-ui-index-item {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proto-ui-index-item:hover {
+  background: #f3f4f6;
+}
+
+.proto-ui-index-item.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.proto-ui-index-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563eb;
+  opacity: 0;
+}
+
+.proto-ui-index-item.is-active .proto-ui-index-dot {
+  opacity: 1;
+}
+
+/* ---------- Stage & screen-in-screen frame ---------- */
+
+.proto-ui-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proto-ui-overlay.is-fallback .proto-ui-stage {
+  right: 248px;
+}
+
+.proto-ui-frame-wrap {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 14px 48px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+}
+
+.proto-ui-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: auto;
+  transform-origin: top left;
+  background: #ffffff;
+}
+
+/* ---------- Connector lines, pins, cards, focus ---------- */
+
+.proto-ui-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.proto-ui-lines path {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transition: stroke 0.12s ease, stroke-width 0.12s ease;
+}
+
+.proto-ui-lines path.is-active {
+  stroke: #2563eb;
+  stroke-width: 2;
+}
+
+.proto-ui-pins,
+.proto-ui-cards,
+.proto-ui-focus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.proto-ui-focus {
+  z-index: 6;
+}
+
+.proto-ui-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.35);
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.proto-ui-pin:hover,
+.proto-ui-pin.is-active {
+  background: #1d4ed8;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.proto-ui-pin:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.proto-ui-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(15, 23, 42, 0.13);
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.48;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.proto-ui-card:hover,
+.proto-ui-card.is-hover {
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.proto-ui-card.is-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), 0 6px 20px rgba(15, 23, 42, 0.16);
+}
+
+.proto-ui-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.proto-ui-card-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #1d4ed8;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.proto-ui-card-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #111827;
+}
+
+.proto-ui-card-body {
+  margin: 0;
+  color: #4b5563;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.proto-ui-card.is-focused {
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.24), 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+/* ---------- Fallback collapsed entry list ---------- */
+
+.proto-ui-list {
+  position: absolute;
+  top: 58px;
+  right: 12px;
+  width: 220px;
+  max-height: calc(100vh - 84px);
+  overflow: auto;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  z-index: 7;
+  pointer-events: auto;
+}
+
+.proto-ui-entry {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proto-ui-entry + .proto-ui-entry {
+  margin-top: 2px;
+}
+
+.proto-ui-entry:hover {
+  background: #f3f4f6;
+}
+
+.proto-ui-entry.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.proto-ui-entry .proto-ui-card-num {
+  width: 17px;
+  height: 17px;
+  font-size: 10px;
+}
+
+.proto-ui-entry-title {
+  min-width: 0;
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Highlight box ---------- */
+
+.proto-ui-hl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 2px solid #2563eb;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.08);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.proto-ui-hl.proto-ui-hl-tour {
+  border-width: 3px;
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+}
+
+/* ---------- Step walkthrough panel ---------- */
+
+.proto-ui-tour {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: 42vh;
+  overflow: auto;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.proto-ui-tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.proto-ui-tour-step {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #d97706;
+}
+
+.proto-ui-tour-hint {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.proto-ui-tour-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #111827;
+}
+
+.proto-ui-tour-body {
+  margin: 4px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #4b5563;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.proto-ui-tour-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* While a walkthrough is active, keep focus on the target and step panel. */
+.proto-ui-overlay.proto-ui-touring .proto-ui-cards,
+.proto-ui-overlay.proto-ui-touring .proto-ui-pins,
+.proto-ui-overlay.proto-ui-touring .proto-ui-lines,
+.proto-ui-overlay.proto-ui-touring .proto-ui-list,
+.proto-ui-overlay.proto-ui-touring .proto-ui-focus {
+  display: none !important;
+}
