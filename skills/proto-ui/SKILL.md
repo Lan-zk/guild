@@ -8,7 +8,7 @@ description: Build an interactive HTML prototype deliverable with a clean produc
 Produce one self-contained HTML file that serves two audiences at once:
 
 - **Clean mode (default):** the real product interface as a user would see and use it.
-- **Annotation mode:** the same interface framed in the center, with developer-facing notes placed around it and connector lines pointing to the features they explain, plus need-based step walkthroughs.
+- **Annotation mode:** the same interface framed in the center of an adaptive stage, with compact collapsed note cards placed around it and connector lines pointing to the features they explain. Selecting a card, pin, or annotated target expands its full note in place; step walkthroughs are available when needed.
 
 This skill defines the prototype deliverable only. It does not analyze requirements, choose the visual style, or decide how the frontend will be implemented. Follow the user's stated design direction and visual references; they own the style. Do not add implementation advice to annotations.
 
@@ -92,6 +92,7 @@ Put `title`, optional `lang`, `labels`, `viewport`, `initialView`, `annotations`
   "view": "list-default",
   "target": "[data-proto-anno='search']",
   "title": "搜索与筛选",
+  "summary": "按订单号或客户名称筛选列表",
   "body": "输入关键字或切换状态筛选后即时过滤列表。\n- 无匹配结果时进入空状态视图。\n- 清空条件恢复完整列表。"
 }
 ```
@@ -99,6 +100,8 @@ Put `title`, optional `lang`, `labels`, `viewport`, `initialView`, `annotations`
 - `target` is a CSS selector resolved inside the active view. Prefer stable hooks like `data-proto-anno="..."` on the element the note points to.
 - Set `view` when the target exists only in a specific state; omit it only for elements shared across views.
 - Array order is the displayed numbering; arranging notes in the order of the main interaction flow usually reads best. Notes whose target is missing log one console warning and are skipped, so verify every selector.
+- `summary` is the optional one-line teaser shown on the collapsed card. When omitted, the runtime derives one from the first line or sentence of `body`; set it explicitly when that sentence is not a good glancing summary.
+- Cards start collapsed around the frame so the prototype stays as large as possible. Clicking a card, its pin, or its annotated target expands the full `body` in place; clicking another annotated feature switches the expanded card, and clicking the active card again, clicking blank space, or pressing Escape collapses it. The expanded card may overlay neighboring cards but never resizes the frame.
 - Put the annotation writing standard in [`references/annotation-writing.md`](references/annotation-writing.md).
 
 ### Step walkthrough
@@ -116,7 +119,7 @@ Each step supports `view`, `target`, `title`, `body`, and `advanceOn`:
 Open the delivered file in an available browser and check it as a user and as a developer, using [`references/presentation-checklist.md`](references/presentation-checklist.md) for the full pass. The delivered result should hold up on the checks that define the experience:
 
 - The main flow and key states work through real interactions in clean mode, with realistic data, no dead controls, and no console errors.
-- Annotation mode and the walkthrough (when included) behave as described, connector lines track their targets, and the layout stays usable at wide and narrow widths (or the target mobile viewport).
+- Annotation mode and the walkthrough (when included) behave as described: the frame adapts to leave room for cards, connector lines track their targets, collapsed cards expand in place, and the layout stays usable at wide and narrow widths (or the target mobile viewport).
 - The file opens offline with no external network requests and no `[proto-ui]` warnings (missing targets or bad selectors).
 
 Review the rendered result and fix visible problems before handoff. Tell the recipient where the file is, what is modeled, what is intentionally left out or simulated, and what was not verified (for example, if no browser was available).

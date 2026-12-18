@@ -26,15 +26,16 @@ Use this before handing a prototype to the user. Check what can be observed; rep
 ## Annotation mode
 
 - [ ] The corner button and `Alt+Shift+A` both toggle annotation mode; exiting restores the prototype to its original place and leaves no annotation elements visible.
-- [ ] Prototype sits centered in a scaled frame with visible margin on all four sides; it stays fully interactive (click, type, scroll) inside the frame.
-- [ ] Every card is fully inside the viewport, does not overlap another card, and does not cover the frame.
+- [ ] Prototype sits centered in a scaled frame with visible margin on all four sides; the frame expands to use the stage area left around the cards and stays fully interactive (click, type, scroll) inside the frame.
+- [ ] Cards start collapsed, showing only number, title, and one-line summary; every collapsed card is fully inside the viewport, does not overlap another card, and does not cover the frame.
+- [ ] Clicking a card, its pin, or its annotated target expands the full body in place; only one card is expanded at a time, the expanded card stays inside the viewport and outside the frame, does not resize the frame, and may overlay neighboring cards. Clicking the active card again, clicking blank space, or pressing Escape collapses it.
 - [ ] Every visible connector line starts at its card edge and ends at its target; pins sit on the target's corner.
 - [ ] Numbering matches the pins and list entries.
-- [ ] Hover a card → target highlights and line activates. Hover a target in the prototype → its card highlights. Click a card → target highlights; click a target → its card highlights. Moving onto a non-annotated element clears the highlight.
+- [ ] Hover a card → target highlights and line activates. Hover a target in the prototype → its card highlights. Clicking a card, pin, or target expands and highlights it; moving onto a non-annotated element clears the hover highlight.
 - [ ] Switching views (from the prototype or the index) rebuilds cards, pins, and lines for the new view; no stale cards remain.
 - [ ] The screen/state index lists every screen grouped with its states, marks the current view, and each entry switches correctly. Index and walkthrough buttons hide when not applicable.
 - [ ] Scrolling inside the frame keeps pins and lines attached to targets; resizing repositions the frame, cards, and lines.
-- [ ] Narrow windows or too many notes switch to the numbered list fallback: pins remain, entries select one focused card inside the viewport, and the list does not cover the frame.
+- [ ] Narrow windows or too many notes switch to the numbered list fallback: pins remain, entries select one focused card inside the viewport, and neither the list nor the focused card covers the frame or each other.
 - [ ] Target elements are large enough to anchor a readable line and are not hidden behind overlays.
 
 ## Walkthrough (when included)
@@ -51,6 +52,7 @@ Use this before handing a prototype to the user. Check what can be observed; rep
 - [ ] No implementation advice, component/framework suggestions, or CSS prescriptions; no visual descriptions.
 - [ ] No obvious or decorative notes; repeated instances are covered by one note; related notes are split by feature point.
 - [ ] Titles name the feature using the interface's own terms; targets point at the specific control or region, not a backdrop or outer wrapper; `view` is set where the target is state-specific.
+- [ ] Each collapsed card has a concise, accurate summary: an explicit `summary` where the first body sentence would make a weak teaser, or a readable derived fallback; summaries do not contradict the body.
 - [ ] Descriptions match the behavior: triggers, state names, validation rules, and navigation destinations in the text match what the prototype does.
 - [ ] Open assumptions or questions are distinguished from settled behavior (for example, marked `【待确认】` / `[To confirm]`); simulated or out-of-scope outcomes are described as boundaries, not presented as complete behavior.
 

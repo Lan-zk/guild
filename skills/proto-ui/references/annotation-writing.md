@@ -35,6 +35,10 @@ Aim for one note per feature point: split when a single area carries unrelated r
 
 A short functional name that uses the interface's own term when one exists. Avoid generic labels such as "Feature 1" or "Button".
 
+### `summary`
+
+An optional one-line teaser shown under the title on the collapsed card. Make it a short takeaway a reader can scan around the prototype—typically one phrase (roughly a dozen to twenty CJK characters, or a short clause in English). If omitted, the runtime uses the first line or sentence of `body`, so set it explicitly when the body opens with setup rather than the key rule.
+
 ### `body`
 
 Plain text; use `\n` for line breaks. Include what a developer needs and can't just infer from the screen:
@@ -65,6 +69,7 @@ Good:
   "view": "list-default",
   "target": "[data-proto-anno='search']",
   "title": "搜索与状态筛选",
+  "summary": "按订单号或客户名称筛选列表",
   "body": "按订单号或客户名称筛选列表，与状态筛选同时生效。\n- 输入或切换筛选后列表即时更新，条件同时清空时恢复完整列表。\n- 无匹配结果时切换到空状态视图，空状态可一键清空条件返回默认列表。"
 }
 ```
@@ -74,6 +79,7 @@ Good:
   "view": "create",
   "target": "[data-proto-anno='submit']",
   "title": "提交订单",
+  "summary": "校验通过后创建订单并返回列表",
   "body": "校验通过后创建订单并返回订单列表。\n- 客户名称和订单金额必填，金额需大于 0；不满足时停留当前页并在字段下方提示。\n- 提交成功的新订单出现在列表首行，状态为待处理。\n- 提交过程中按钮禁用，避免重复提交。"
 }
 ```

@@ -263,6 +263,7 @@
     el.indexBtn = $('[data-act="index"]', overlay);
     el.tourBtn = $('[data-act="tour"]', overlay);
     el.index = $('#proto-ui-index', overlay);
+    el.stage = $('.proto-ui-stage', overlay);
     el.wrap = $('#proto-ui-frame-wrap', overlay);
     el.frame = $('#proto-ui-frame', overlay);
     el.svg = $('#proto-ui-lines', overlay);
@@ -438,7 +439,8 @@
     el.frame.style.backgroundColor = bodyBg;
     el.frame.appendChild(state.app);
 
-    sizeFrame();
+    el.overlay.classList.remove('is-fallback');
+    el.overlay.style.removeProperty('--proto-tour-reserve');
     refreshAnnotations();
     startLoop();
   }
@@ -451,6 +453,7 @@
     clearSelection();
     clearOverlayContent();
     closeIndex();
+    el.overlay.style.removeProperty('--proto-tour-reserve');
     el.overlay.hidden = true;
     if (state.app && state.appParent) {
       if (state.appNext && state.appNext.parentNode === state.appParent) {
@@ -462,26 +465,51 @@
     el.toggle.hidden = false;
   }
 
-  function sizeFrame() {
+  function logicalSize() {
     var vw = window.innerWidth;
     var vh = window.innerHeight;
-    var w, h;
     var vp = config.viewport;
     if (vp && Number(vp.width) > 0) {
-      w = Number(vp.width);
-      h = Number(vp.height) > 0 ? Number(vp.height) : Math.round(w * 0.625);
-    } else {
-      w = vw;
-      h = vh;
+      var w = Number(vp.width);
+      var h = Number(vp.height) > 0 ? Number(vp.height) : Math.round(w * 0.625);
+      return { w: w, h: h };
     }
-    var scale = Math.min((vw * 0.58) / w, (vh * 0.58) / h);
-    if (!isFinite(scale) || scale <= 0) scale = 0.58;
-    el.frame.style.width = w + 'px';
-    el.frame.style.height = h + 'px';
+    return { w: vw, h: vh };
+  }
+
+  function applyFrameScale(scale) {
+    var size = logicalSize();
+    el.frame.style.width = size.w + 'px';
+    el.frame.style.height = size.h + 'px';
     el.frame.style.transform = 'scale(' + scale + ')';
-    el.wrap.style.width = Math.round(w * scale) + 'px';
-    el.wrap.style.height = Math.round(h * scale) + 'px';
+    el.wrap.style.width = Math.round(size.w * scale) + 'px';
+    el.wrap.style.height = Math.round(size.h * scale) + 'px';
     state.frameScale = scale;
+  }
+
+  function stageRect() {
+    return rectOf(el.stage || el.overlay);
+  }
+
+  function fitFrameToStage() {
+    var sr = stageRect();
+    var size = logicalSize();
+    var margin = 12;
+    var scale = Math.min((sr.width - margin * 2) / size.w, (sr.height - margin * 2) / size.h);
+    if (!isFinite(scale) || scale <= 0) scale = 0.2;
+    applyFrameScale(scale);
+  }
+
+  function syncTourReserve() {
+    if (!el.tourPanel || !el.overlay) return;
+    var vh = window.innerHeight;
+    var panelH = el.tourPanel.hidden ? 0 : el.tourPanel.offsetHeight;
+    var reserve = panelH ? Math.min(vh * 0.55, panelH + 32) : 12;
+    el.overlay.style.setProperty('--proto-tour-reserve', Math.round(reserve) + 'px');
+  }
+
+  function layoutTourFrame() {
+    fitFrameToStage();
   }
 
   function onResize() {
@@ -490,8 +518,9 @@
     requestAnimationFrame(function () {
       state.resizePending = false;
       if (!state.annotationMode) return;
-      sizeFrame();
       if (state.tour.active) {
+        syncTourReserve();
+        layoutTourFrame();
         updateConnectors();
       } else {
         layoutAnnotations();
@@ -570,9 +599,23 @@
       state.entries.push(createEntry(number, a, targetEl));
     });
 
-    if (!state.entries.length) return;
     layoutAnnotations();
     updateConnectors();
+  }
+
+  function deriveSummary(body) {
+    if (!body) return '';
+    var lines = String(body).split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/^\s*(?:[-*•]|\d+[.、)])\s*/, '').trim();
+      if (!line) continue;
+      var m = line.match(/^[\s\S]*?[。！？!?；;]/);
+      var s = m ? m[0] : line;
+      s = s.trim();
+      if (s.length > 72) s = s.slice(0, 71) + '…';
+      return s;
+    }
+    return '';
   }
 
   function createEntry(number, data, targetEl) {
@@ -581,6 +624,7 @@
       data: data,
       targetEl: targetEl,
       visible: false,
+      collapsedH: 0,
       cardEl: null,
       pinEl: null,
       lineEl: null,
@@ -594,6 +638,7 @@
     card.setAttribute('data-number', String(number));
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-expanded', 'false');
     var head = document.createElement('div');
     head.className = 'proto-ui-card-head';
     var num = document.createElement('span');
@@ -604,11 +649,19 @@
     title.textContent = data.title || (L.note + number);
     head.appendChild(num);
     head.appendChild(title);
+    var summaryText = typeof data.summary === 'string' && data.summary.trim()
+      ? data.summary.trim()
+      : deriveSummary(data.body);
+    var summary = document.createElement('div');
+    summary.className = 'proto-ui-card-summary';
+    summary.textContent = summaryText;
+    if (!summaryText) summary.hidden = true;
     var body = document.createElement('div');
     body.className = 'proto-ui-card-body';
     body.textContent = data.body || '';
     if (!data.body) body.hidden = true;
     card.appendChild(head);
+    card.appendChild(summary);
     card.appendChild(body);
     card.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -623,6 +676,10 @@
       }
     });
     el.cards.appendChild(card);
+    card.style.width = '200px';
+    card.style.display = 'block';
+    entry.collapsedH = card.offsetHeight || 0;
+    card.style.display = 'none';
 
     var pin = document.createElement('button');
     pin.type = 'button';
@@ -709,23 +766,27 @@
     return null;
   }
 
-  function layoutAnnotations() {
-    if (!state.annotationMode || !el.wrap) return;
-    if (!state.entries.length) {
-      el.list.hidden = true;
-      state.layout.fallback = false;
-      el.overlay.classList.remove('is-fallback');
-      return;
-    }
-    el.overlay.classList.remove('is-fallback');
-
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    var fr = rectOf(el.wrap);
-    var barR = rectOf(el.bar);
+  function computeLayoutGeometry(maxCardH) {
     var pad = 12;
     var gap = 14;
+    var sr = stageRect();
+    var minSide = 180;
+    var maxW = sr.width - 2 * (pad + gap + minSide + 1);
+    var maxH = sr.height - 2 * (gap + maxCardH + 1);
+    var size = logicalSize();
+    var maxScale = Math.min(1, maxW / size.w, maxH / size.h);
+    return { maxScale: maxScale };
+  }
+
+  function tryLayoutAtFrame() {
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var pad = 12;
+    var gap = 14;
+    var barR = rectOf(el.bar);
     var topBound = barR.bottom + 10;
+    var fr = rectOf(el.wrap);
+    var frameRect = { left: fr.left, top: fr.top, right: fr.right, bottom: fr.bottom, width: fr.width, height: fr.height };
 
     var lanes = {
       left:   { x0: pad, x1: fr.left - gap, y0: topBound, y1: vh - pad },
@@ -736,57 +797,46 @@
 
     function laneInfo(side) {
       var lane = lanes[side];
+      var lw = lane.x1 - lane.x0;
       if (side === 'left' || side === 'right') {
-        var lw = lane.x1 - lane.x0;
-        if (lw < 150) return null;
-        return { cardW: Math.min(260, lw), lane: lane };
+        if (lw < 140) return null;
+        return { cardW: Math.min(230, lw), lane: lane };
       }
       var lh = lane.y1 - lane.y0;
-      if (lh < 60) return null;
-      var cw = Math.min(280, Math.max(160, fr.width * 0.3));
-      if (lane.x1 - lane.x0 < cw) return null;
+      if (lh < 24) return null;
+      var cw = Math.min(240, Math.max(170, Math.round(fr.width * 0.24)));
+      if (lw < cw) cw = lw;
+      if (cw < 140) return null;
       return { cardW: cw, lane: lane };
     }
 
-    var sideInfo = {};
-    sideInfo.left = laneInfo('left');
-    sideInfo.right = laneInfo('right');
-    sideInfo.top = laneInfo('top');
-    sideInfo.bottom = laneInfo('bottom');
+    var sideInfo = {
+      left: laneInfo('left'),
+      right: laneInfo('right'),
+      top: laneInfo('top'),
+      bottom: laneInfo('bottom')
+    };
 
-    var frameRect = { left: fr.left, top: fr.top, right: fr.right, bottom: fr.bottom, width: fr.width, height: fr.height };
     var visibleEntries = [];
-
     state.entries.forEach(function (entry) {
       entry.visible = false;
       entry.pos = null;
       entry.side = null;
       entry._vr = null;
-      if (!entry.targetEl || !entry.targetEl.isConnected) {
-        entry.cardEl.style.display = 'none';
-        return;
-      }
+      if (!entry.targetEl || !entry.targetEl.isConnected) return;
       var tr = rectOf(entry.targetEl);
       var vr = intersectRect(tr, frameRect);
-      if (!vr) {
-        entry.cardEl.style.display = 'none';
-        return;
-      }
+      if (!vr) return;
       entry.visible = true;
       entry._vr = vr;
       visibleEntries.push(entry);
     });
 
-    visibleEntries.forEach(function (entry) {
-      entry.cardEl.style.display = 'block';
-    });
-
     var occupied = { left: [], right: [], top: [], bottom: [] };
-    var fallback = false;
-
     for (var i = 0; i < visibleEntries.length; i++) {
       var entry = visibleEntries[i];
       var vr = entry._vr;
+      var cardH = entry.collapsedH || 46;
       var cands = [
         { side: 'left', d: vr.left - fr.left },
         { side: 'right', d: fr.right - vr.right },
@@ -799,9 +849,6 @@
         var side = cands[c].side;
         var info = sideInfo[side];
         if (!info) continue;
-        entry.cardEl.style.width = info.cardW + 'px';
-        var cardH = entry.cardEl.offsetHeight;
-
         if (side === 'left' || side === 'right') {
           if (cardH > info.lane.y1 - info.lane.y0) continue;
           var startY = findSlot(occupied[side], vr.top + vr.height / 2 - cardH / 2, cardH, info.lane.y0, info.lane.y1, gap);
@@ -823,42 +870,130 @@
         }
       }
 
-      if (!placedOk) {
-        fallback = true;
-        break;
+      if (!placedOk) return { ok: false };
+    }
+    return { ok: true };
+  }
+
+  function layoutAnnotations() {
+    if (!state.annotationMode || !el.wrap) return;
+    if (!state.entries.length) {
+      el.overlay.classList.remove('is-fallback');
+      el.list.hidden = true;
+      state.layout.fallback = false;
+      state.layout.selected = -1;
+      state.layout.hover = -1;
+      fitFrameToStage();
+      return;
+    }
+
+    el.overlay.classList.remove('is-fallback');
+    var maxCardH = 0;
+    state.entries.forEach(function (entry) {
+      if (entry.collapsedH > maxCardH) maxCardH = entry.collapsedH;
+    });
+    if (!maxCardH) maxCardH = 46;
+
+    var geo = computeLayoutGeometry(maxCardH);
+    var scale = geo.maxScale;
+    var minScale = 0.4;
+    var ok = false;
+    var attempts = 0;
+    if (isFinite(scale) && scale >= minScale) {
+      while (attempts < 18) {
+        applyFrameScale(scale);
+        var res = tryLayoutAtFrame();
+        if (res.ok) { ok = true; break; }
+        scale *= 0.94;
+        attempts++;
+        if (scale < minScale) break;
       }
     }
 
-    state.layout.fallback = fallback;
-
-    if (fallback) {
+    if (!ok) {
       el.overlay.classList.add('is-fallback');
+      state.layout.fallback = true;
+      if (state.layout.selected >= state.entries.length) state.layout.selected = -1;
+      state.layout.hover = -1;
       state.entries.forEach(function (entry) {
+        entry.visible = false;
+        entry.pos = null;
+        entry.side = null;
+        entry._vr = null;
         entry.cardEl.style.display = 'none';
+        entry.cardEl.style.maxHeight = '';
+        entry.cardEl.style.overflowY = '';
         entry.cardEl.classList.remove('is-focused');
         if (entry.cardEl.parentNode !== el.cards) el.cards.appendChild(entry.cardEl);
       });
+      fitFrameToStage();
       el.list.hidden = false;
-      state.layout.selected = -1;
-      state.layout.hover = -1;
       applyEntryStates();
       syncFallback();
-    } else {
-      el.overlay.classList.remove('is-fallback');
-      el.list.hidden = true;
-      state.entries.forEach(function (entry) {
-        if (entry.cardEl.parentNode !== el.cards) el.cards.appendChild(entry.cardEl);
-        entry.cardEl.classList.remove('is-focused');
-        if (!entry.visible || !entry.pos) {
-          entry.cardEl.style.display = 'none';
-          return;
-        }
-        entry.cardEl.style.display = 'block';
-        entry.cardEl.style.width = entry.pos.w + 'px';
-        entry.cardEl.style.left = entry.pos.x + 'px';
-        entry.cardEl.style.top = entry.pos.y + 'px';
-      });
+      updateConnectors();
+      return;
     }
+
+    state.layout.fallback = false;
+    el.list.hidden = true;
+    state.entries.forEach(function (entry) {
+      if (entry.cardEl.parentNode !== el.cards) el.cards.appendChild(entry.cardEl);
+      entry.cardEl.classList.remove('is-focused');
+      if (!entry.visible || !entry.pos) {
+        entry.cardEl.style.display = 'none';
+        return;
+      }
+      entry.cardEl.style.display = 'block';
+      entry.cardEl.style.width = entry.pos.w + 'px';
+      entry.cardEl.style.left = entry.pos.x + 'px';
+      entry.cardEl.style.top = entry.pos.y + 'px';
+    });
+    applyEntryStates();
+  }
+
+  function positionExpandedCard() {
+    if (state.layout.fallback) return;
+    var selected = state.layout.selected >= 0 ? state.entries[state.layout.selected] : null;
+    state.entries.forEach(function (entry) {
+      if (!entry.pos) return;
+      entry.cardEl.style.left = entry.pos.x + 'px';
+      entry.cardEl.style.top = entry.pos.y + 'px';
+      entry.cardEl.style.width = entry.pos.w + 'px';
+      entry.cardEl.style.maxHeight = '';
+      entry.cardEl.style.overflowY = '';
+    });
+    if (!selected || !selected.pos || !selected.visible) return;
+    if (!selected.cardEl.classList.contains('is-expanded')) return;
+    var sel = selected;
+    var fr = rectOf(el.wrap);
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var pad = 12;
+    var gap = 14;
+    var topBound = (el.bar ? rectOf(el.bar).bottom : 48) + 10;
+    var availH = Math.max(120, vh - topBound - pad);
+
+    if (sel.side === 'top' || sel.side === 'bottom') {
+      var side = (sel.pos.x + sel.pos.w / 2) < (fr.left + fr.width / 2) ? 'left' : 'right';
+      var laneStart = side === 'left' ? pad : fr.right + gap;
+      var laneEnd = side === 'left' ? fr.left - gap : vw - pad;
+      var laneW = laneEnd - laneStart;
+      if (laneW >= 140) {
+        var w = Math.min(230, laneW);
+        sel.cardEl.style.width = w + 'px';
+        sel.cardEl.style.left = (side === 'left' ? laneEnd - w : laneStart) + 'px';
+      }
+    }
+
+    var h = sel.cardEl.offsetHeight;
+    if (h > availH) {
+      sel.cardEl.style.maxHeight = availH + 'px';
+      sel.cardEl.style.overflowY = 'auto';
+      h = sel.cardEl.offsetHeight;
+    }
+    var y = sel.pos.y + (sel.pos.h - h) / 2;
+    y = clamp(y, topBound, Math.max(topBound, vh - pad - h));
+    sel.cardEl.style.top = y + 'px';
   }
 
   function syncFallback() {
@@ -926,6 +1061,36 @@
     positionHl(vr, true);
   }
 
+  function pickFallbackZone(frameRect, vw, vh, barBottom) {
+    var margin = 12;
+    var gap = 12;
+    var top = barBottom + 10;
+    var bottom = vh - margin;
+    var left = margin;
+    var right = vw - margin;
+    var lr = !el.list.hidden ? rectOf(el.list) : null;
+    var listRight = lr ? lr.right : 0;
+    var listBottom = lr ? lr.bottom : 0;
+    var listLeft = lr ? lr.left : right;
+    var zones = [
+      { x: listRight + gap, y: top, w: right - (listRight + gap), h: bottom - top },
+      { x: Math.max(left, listLeft), y: listBottom + gap, w: right - Math.max(left, listLeft), h: bottom - (listBottom + gap) },
+      { x: left, y: top, w: frameRect.left - gap - left, h: bottom - top },
+      { x: frameRect.right + gap, y: top, w: (lr ? listLeft - gap : right) - (frameRect.right + gap), h: bottom - top },
+      { x: left, y: top, w: (lr ? listLeft - gap : right) - left, h: frameRect.top - gap - top },
+      { x: left, y: frameRect.bottom + gap, w: (lr ? listLeft - gap : right) - left, h: bottom - (frameRect.bottom + gap) },
+      { x: left, y: Math.max(frameRect.bottom, listBottom) + gap, w: right - left, h: bottom - (Math.max(frameRect.bottom, listBottom) + gap) }
+    ];
+    function hits(a, b) {
+      return a.x < b.right && a.x + a.w > b.left && a.y < b.bottom && a.y + a.h > b.top;
+    }
+    zones = zones.filter(function (z) {
+      return z.w >= 150 && z.h >= 96 && !hits(z, frameRect) && !(lr && hits(z, lr));
+    });
+    zones.sort(function (a, b) { return b.w * b.h - a.w * a.h; });
+    return zones[0] || null;
+  }
+
   function updateConnectors() {
     if (!state.annotationMode || !el.wrap) return;
     var vw = window.innerWidth;
@@ -974,18 +1139,40 @@
 
       if (state.layout.fallback) {
         if (idx === state.layout.selected) {
-          var cw = Math.min(260, Math.max(190, Math.round(vw * 0.18)));
-          entry.cardEl.style.width = cw + 'px';
-          var ch = entry.cardEl.offsetHeight;
-          var cgap = 18;
+          var cw = Math.min(280, Math.max(210, Math.round(vw * 0.2)));
+          var cmaxH = Math.max(120, vh - barBottom - 10 - 12);
           var margin = 12;
-          var x = vr.right + cgap;
-          if (x + cw > vw - margin) x = vr.left - cgap - cw;
-          if (x < margin) x = Math.max(margin, vw - margin - cw);
-          var y = clamp(vr.top + vr.height / 2 - ch / 2, barBottom + 10, Math.max(barBottom + 10, vh - margin - ch));
-          entry.cardEl.style.left = x + 'px';
-          entry.cardEl.style.top = y + 'px';
-          var cardRect = { left: x, top: y, right: x + cw, bottom: y + ch, width: cw, height: ch };
+          var zone = pickFallbackZone(frameRect, vw, vh, barBottom);
+          var x, y, w, maxH;
+          if (zone) {
+            w = Math.min(cw, Math.max(150, Math.floor(zone.w)));
+            maxH = Math.max(96, Math.min(cmaxH, Math.floor(zone.h)));
+          } else {
+            w = cw;
+            maxH = cmaxH;
+          }
+          entry.cardEl.style.width = w + 'px';
+          entry.cardEl.style.maxHeight = maxH + 'px';
+          entry.cardEl.style.overflowY = 'auto';
+          var ch = entry.cardEl.offsetHeight;
+          if (zone) {
+            x = zone.x + Math.max(0, (zone.w - w) / 2);
+            y = zone.y + Math.max(0, (zone.h - ch) / 2);
+          } else {
+            var cgap = 18;
+            var maxRight = !el.list.hidden ? rectOf(el.list).left - margin : vw - margin;
+            var maxLeft = Math.max(margin, maxRight - w);
+            x = vr.right + cgap;
+            if (x + w > maxRight) x = vr.left - cgap - w;
+            if (x < margin) x = maxLeft;
+            if (x > maxLeft) x = maxLeft;
+            y = clamp(vr.top + vr.height / 2 - ch / 2, barBottom + 10, Math.max(barBottom + 10, vh - margin - ch));
+          }
+          x = clamp(x, margin, Math.max(margin, vw - margin - w));
+          y = clamp(y, barBottom + 10, Math.max(barBottom + 10, vh - margin - ch));
+          entry.cardEl.style.left = Math.round(x) + 'px';
+          entry.cardEl.style.top = Math.round(y) + 'px';
+          var cardRect = { left: x, top: y, right: x + w, bottom: y + ch, width: w, height: ch };
           drawLine(entry, cardRect, vr, true);
           entry.lineEl.style.display = '';
         } else {
@@ -1027,9 +1214,12 @@
       var hover = i === state.layout.hover;
       entry.cardEl.classList.toggle('is-active', active);
       entry.cardEl.classList.toggle('is-hover', hover && !active);
+      entry.cardEl.classList.toggle('is-expanded', active);
+      entry.cardEl.setAttribute('aria-expanded', active ? 'true' : 'false');
       entry.pinEl.classList.toggle('is-active', active || hover);
       if (entry.listEl) entry.listEl.classList.toggle('is-active', active || hover);
     });
+    if (!state.layout.fallback) positionExpandedCard();
   }
 
   function setHover(entry) {
@@ -1144,6 +1334,9 @@
       state.tour.targetEl = null;
       el.hl.hidden = true;
       renderTourPanel();
+      syncTourReserve();
+      layoutTourFrame();
+      updateConnectors();
       return;
     }
     state.tour.index = i;
@@ -1166,6 +1359,8 @@
       try { target.scrollIntoView({ block: 'center', inline: 'center' }); } catch (err) { /* ignore */ }
     }
     renderTourPanel();
+    syncTourReserve();
+    layoutTourFrame();
     updateConnectors();
   }
 
@@ -1289,6 +1484,7 @@
     el.tourBtn.disabled = false;
     el.hl.hidden = true;
     el.hl.classList.remove('proto-ui-hl-tour');
+    el.overlay.style.removeProperty('--proto-tour-reserve');
     if (!skipRefresh) {
       refreshAnnotations();
       updateConnectors();

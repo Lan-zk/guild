@@ -239,7 +239,10 @@
 
 .proto-ui-stage {
   position: absolute;
-  inset: 0;
+  top: 58px;
+  left: 0;
+  right: 0;
+  bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,6 +250,10 @@
 
 .proto-ui-overlay.is-fallback .proto-ui-stage {
   right: 248px;
+}
+
+.proto-ui-overlay.proto-ui-touring .proto-ui-stage {
+  bottom: var(--proto-tour-reserve, 190px);
 }
 
 .proto-ui-frame-wrap {
@@ -372,9 +379,9 @@
 
 .proto-ui-card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 7px;
-  margin-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .proto-ui-card-num {
@@ -393,17 +400,56 @@
 }
 
 .proto-ui-card-title {
+  flex: 1;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.4;
   color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proto-ui-card-summary {
+  margin-top: 3px;
+  color: #4b5563;
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proto-ui-card-summary:empty {
+  display: none;
 }
 
 .proto-ui-card-body {
-  margin: 0;
+  display: none;
+  margin: 7px 0 0;
   color: #4b5563;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.proto-ui-card.is-expanded {
+  z-index: 20;
+  padding: 10px 12px;
+}
+
+.proto-ui-card.is-expanded .proto-ui-card-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.proto-ui-card.is-expanded .proto-ui-card-summary {
+  display: none;
+}
+
+.proto-ui-card.is-expanded .proto-ui-card-body {
+  display: block;
 }
 
 .proto-ui-card.is-focused {
