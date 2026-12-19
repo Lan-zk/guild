@@ -16,7 +16,9 @@ Skills in this repository target [Claude Code](https://docs.claude.com/en/docs/c
 
 ## How skills work
 
-Each skill is a self-contained folder holding a `SKILL.md` file: YAML frontmatter with `name` and `description`, followed by instructions, scripts, and reference material. Agents read only the frontmatter up front, and load the full skill when a task matches its description.
+**Design principle** — Give the model what it needs to do better, and leave it free to find the best way. Each skill supplies knowledge, tools, or constraints that improve the result while leaving room for judgment.
+
+Each skill is a self-contained folder with a `SKILL.md` file and optional resources. Hosts differ in what they show before loading a skill. [Claude Code](https://code.claude.com/docs/en/skills) lists names and descriptions within a budget. [Codex CLI](https://learn.chatgpt.com/docs/build-skills) defaults to names and locations from 0.176.0 onward. If automatic selection misses a skill, invoke it by name.
 
 ## Install
 
@@ -72,13 +74,13 @@ Skills live in [`skills/`](skills).
 
 | Skill | Description |
 | ----- | ----------- |
-| [checkup](skills/checkup/SKILL.md) | Audits, prunes, and maintains an agent's engineering setup — rules, skills, memory, hooks, MCP, project docs, and verifiers — with a read-only inventory before any edits. |
-| [first-look](skills/first-look/SKILL.md) | Runs a clean-context first-time-user test of an app or feature set, then analyzes the experience report for mental-model mismatches and interaction-design problems. |
-| [get-me](skills/get-me/SKILL.md) | Confirms intent when requested or when different interpretations would change the outcome. Restates the goal in plain language and waits for confirmation. |
-| [pinpoint](skills/pinpoint/SKILL.md) | Diagnoses observed failures and regressions. Connects causes to symptoms with evidence and identifies the most informative check when explanations compete. |
-| [proto-ui](skills/proto-ui/SKILL.md) | Builds an interactive HTML prototype with a clean product UI, connector-line annotations whose collapsed summary cards expand in place around an adaptive frame, and an optional step walkthrough. |
-| [skills-design](skills/skills-design/SKILL.md) | Designs and reviews Agent Skills by clarifying when they apply, writing the minimum sufficient guidance, and testing their effect on real tasks. |
-| [sniff](skills/sniff/SKILL.md) | Quick, focused static review of specified code or uncommitted changes — reports only evidence-backed defects worth fixing, without inventing findings. |
+| [checkup](skills/checkup/SKILL.md) | Audits or maintains agent rules, skills, memory, hooks, MCP, docs, and verifiers within the requested scope. Separates file sizes from runtime context usage. |
+| [first-look](skills/first-look/SKILL.md) | Uses an isolated agent to try an app as a newcomer, then checks its observations against the UI and distinguishes verified issues from hypotheses about users. |
+| [get-me](skills/get-me/SKILL.md) | Restates intent and waits when explicitly requested. Otherwise asks only about unresolved choices that would change the outcome. |
+| [pinpoint](skills/pinpoint/SKILL.md) | Traces observed failures and regressions to evidence-backed causes, distinguishing alternatives that would change the diagnosis or fix. |
+| [proto-ui](skills/proto-ui/SKILL.md) | Builds an offline HTML prototype with interactive screens, expandable connector-line annotations, and optional walkthroughs that follow actual product outcomes. |
+| [skills-design](skills/skills-design/SKILL.md) | Designs and reviews skills by weighing the value and cost of constraints and comparing task outcomes with and without guidance. |
+| [sniff](skills/sniff/SKILL.md) | Performs a quick, read-only static review of specified code or uncommitted changes and reports actionable defects with credible triggers and consequences. |
 
 ## Repository layout
 

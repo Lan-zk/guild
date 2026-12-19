@@ -4,7 +4,7 @@ Annotations explain a prototype to the developer who will implement it. Each not
 
 ## Audience and tone
 
-- Write for a frontend developer who can already see the interface. Do not describe colors, layout, or visual appearance.
+- Write for a frontend developer who can already see the interface. Explain visual behavior that a static screen cannot convey, such as when a sidebar collapses or a drop target highlights. Omit visible styling details.
 - State behavior as rules of the designed product: triggers, resulting interface changes, state transitions, and edge cases the implementation must respect.
 - Do not prescribe implementation: no framework or component names, no CSS/API suggestions, no data-model advice, no "consider using..." or "建议...". Describe the intended behavior and let the implementation follow.
 - Describe what this prototype actually demonstrates. Unresolved decisions are allowed when clearly marked as assumptions or questions; future roadmap items and unreachable behavior are not.
@@ -95,8 +95,5 @@ Poor:
 The walkthrough (`tour.steps`) is a guided main path, not a second annotation set.
 
 - Use it when the main flow benefits from being shown step by step (for example, multiple screens or dependent actions); simple single-screen prototypes usually don't need one unless requested. Focus on the main path; a handful of steps is usually enough.
-- Each step has `view`, `target`, `title`, `body`, and optional `advanceOn`.
-- `title` names the action or decision at that point; `body` says what the developer should do in the prototype and what result to expect—keep it tighter than the corresponding annotation.
-- Default `advanceOn: "click"` advances after the developer performs the action on the target; use other DOM event names (`input`, `change`, `submit`) when the meaningful action is not a click, and `"manual"` for steps that only require reading.
-- Set `view` on every step that targets a different screen or state; the runtime switches to it automatically before highlighting.
-- The flow should end on a meaningful outcome (for example, back to the list with the new item visible), not mid-form.
+- Name the action and expected result. Keep the text shorter than a full annotation. End with a meaningful outcome, such as the new item appearing in the list.
+- Follow the [runtime rules](runtime.md#walkthrough-behavior) for navigation and success signals. Make failure and retry paths behave as they do in clean mode.

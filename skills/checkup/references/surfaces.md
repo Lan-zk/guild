@@ -1,6 +1,8 @@
 # Agent Surfaces and Reference Lineage
 
-Load this reference when mapping client-specific paths, resolving precedence across tools, or citing primary design sources.
+These are candidate locations across clients. Verify discovery, overrides, and active configuration for the installed host. A source directory can contain many skills without any being installed.
+
+For context accounting, check the host's visible skill list and diagnostics. [Codex CLI](https://learn.chatgpt.com/docs/build-skills) can omit descriptions entirely. [Claude Code](https://code.claude.com/docs/en/skills) can drop descriptions to fit its budget and reports listing size in `/context`. File totals across hosts or projects do not establish what a session loaded.
 
 ## Cross-Client Surfaces
 
@@ -17,7 +19,7 @@ Load this reference when mapping client-specific paths, resolving precedence acr
 
 ### Non-Editable / Out-of-Repo Surfaces
 
-Always remind the user to check these manually when relevant:
+Identify material gaps if these cannot be inspected within scope:
 - Host UI custom instructions (Claude Desktop/Web, ChatGPT Custom Instructions, Cursor User Rules).
 - Host-managed memory indexes (e.g., `~/.claude/projects/<project>/memory/MEMORY.md`, platform memory panels).
 - Runtime environment variables (`ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, proxy settings) and live MCP server health.

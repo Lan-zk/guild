@@ -16,7 +16,9 @@ Guild 是一个持续生长的 [Agent Skills](https://agentskills.io) 技能库 
 
 ## 技能如何工作
 
-每个技能是一个自包含的目录，内含 `SKILL.md`：YAML frontmatter 提供 `name` 和 `description`，其后是使用说明、脚本和参考资料。智能体启动时只读取 frontmatter，在任务与描述匹配时才加载完整技能内容。
+**设计原则** — 补充模型完成任务所需的知识和工具，保留必要的约束，让模型自主选择最合适的方法。
+
+每个技能都是一个自包含的目录，包含 `SKILL.md` 和可选资源。不同宿主在加载技能前展示的信息有所不同。[Claude Code](https://code.claude.com/docs/en/skills) 在预算范围内列出名称和描述。[Codex CLI](https://learn.chatgpt.com/docs/build-skills) 从 0.176.0 起默认列出名称和位置。若未自动选中技能，可直接按名称调用。
 
 ## 安装
 
@@ -72,13 +74,13 @@ cp -r skills/<skill-name> ~/.claude/skills/
 
 | 技能 | 描述 |
 | ---- | ---- |
-| [checkup](skills/checkup/SKILL.md) | 全面体检、瘦身和维护智能体的工程配置——覆盖规则、技能、记忆、hooks、MCP、工程文档与自动化校验，先只读盘点再按确认修改。 |
-| [first-look](skills/first-look/SKILL.md) | 让干净上下文的首次体验者试用应用或一组功能，再分析体验报告中的心智模型错位与交互设计问题。 |
-| [get-me](skills/get-me/SKILL.md) | 在用户要求先确认意图，或不同理解会改变结果时，用平实语言复述目标，等待确认后再执行。 |
-| [pinpoint](skills/pinpoint/SKILL.md) | 诊断已观察到的故障和回归，用证据说明原因如何导致症状；有多种可能解释时，找出最能区分它们的检查。 |
-| [proto-ui](skills/proto-ui/SKILL.md) | 构建可交互的 HTML 原型：呈现真实的产品界面，在自适应画框四周环绕连线批注（折叠摘要卡片可就地展开），并提供按需的步骤漫游。 |
-| [skills-design](skills/skills-design/SKILL.md) | 设计和审查 Agent Skills，明确技能何时适用，编写最小充分的指令，并用真实任务验证效果。 |
-| [sniff](skills/sniff/SKILL.md) | 对指定代码或未提交改动做轻量静态审查，只报告证据充分、值得修复的明显缺陷，不臆测问题。 |
+| [checkup](skills/checkup/SKILL.md) | 按需检查或维护智能体规则、技能、记忆、hooks、MCP、文档和校验工具，区分文件大小与运行时上下文用量。 |
+| [first-look](skills/first-look/SKILL.md) | 让隔离上下文的智能体首次试用应用，再对照实际界面核查体验记录，区分已验证的问题与对真实用户的推测。 |
+| [get-me](skills/get-me/SKILL.md) | 明确要求确认意图时，复述目标并等待确认。其他情况下只追问仍未解决且会改变结果的分歧。 |
+| [pinpoint](skills/pinpoint/SKILL.md) | 用证据追溯故障和回归的原因，优先区分会影响诊断或修复方案的不同解释。 |
+| [proto-ui](skills/proto-ui/SKILL.md) | 构建离线 HTML 原型，包含可交互界面、可展开的连线批注，以及跟随实际操作结果推进的可选漫游。 |
+| [skills-design](skills/skills-design/SKILL.md) | 设计和评审 Agent Skills，权衡约束的收益与代价，对比有无技能指导时的任务结果。 |
+| [sniff](skills/sniff/SKILL.md) | 对指定代码或未提交改动进行轻量只读静态审查，只报告有可信触发条件和实际后果、值得修复的缺陷。 |
 
 ## 仓库结构
 

@@ -45,6 +45,7 @@
       finish: '完成引导',
       missingTarget: '当前视图未找到目标元素，可点击「下一步」',
       manualHint: '阅读后点击「下一步」',
+      resultHint: '在原型中完成该操作后继续',
       autoHint: '在原型中完成该操作即可继续，也可点击「下一步」'
     },
     en: {
@@ -68,6 +69,7 @@
       finish: 'Finish',
       missingTarget: 'Target not found in this view; click Next to continue',
       manualHint: 'Read, then click Next',
+      resultHint: 'Complete the action in the prototype to continue',
       autoHint: 'Perform the action in the prototype to continue, or click Next'
     }
   };
@@ -95,7 +97,7 @@
     currentView: null,
     entries: [],
     layout: { fallback: false, selected: -1, hover: -1, dirty: false },
-    tour: { active: false, index: 0, targetEl: null, complete: false },
+    tour: { active: false, index: 0, targetEl: null, complete: false, waitForView: null },
     rafId: 0,
     lastTick: 0,
     resizePending: false
@@ -190,6 +192,7 @@
     app.addEventListener('input', onAppInputEvent, true);
     app.addEventListener('change', onAppInputEvent, true);
     app.addEventListener('submit', onAppInputEvent, true);
+    app.addEventListener('protosuccess', onAppInputEvent, true);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
 
@@ -403,6 +406,10 @@
       try {
         document.dispatchEvent(new CustomEvent('protoviewchange', { detail: { view: id } }));
       } catch (err) { /* ignore */ }
+    }
+    // Let product navigation confirm the result, including after asynchronous validation.
+    if (state.tour.active && state.tour.waitForView === id && state.currentView === id) {
+      showTourStep(state.tour.index + 1);
     }
     if (state.annotationMode && !state.tour.active) {
       clearSelection();
@@ -1327,6 +1334,7 @@
   }
 
   function showTourStep(i) {
+    state.tour.waitForView = null;
     if (i < 0) i = 0;
     if (i >= tourSteps.length) {
       state.tour.index = tourSteps.length;
@@ -1344,6 +1352,11 @@
     var step = tourSteps[i] || {};
     if (step.view && state.views.length && step.view !== state.currentView && findView(step.view)) {
       showView(step.view);
+    }
+
+    var next = tourSteps[i + 1];
+    if (next && next.view && next.view !== state.currentView) {
+      state.tour.waitForView = next.view;
     }
 
     var target = null;
@@ -1411,7 +1424,10 @@
     label.textContent = L.step + (state.tour.index + 1) + ' / ' + total;
     var hint = document.createElement('span');
     hint.className = 'proto-ui-tour-hint';
-    if (!state.tour.targetEl) {
+    var needsResult = !!state.tour.waitForView || step.advanceOn === 'protosuccess';
+    if (needsResult) {
+      hint.textContent = L.resultHint;
+    } else if (!state.tour.targetEl) {
       hint.textContent = L.missingTarget;
     } else if ((step.advanceOn || 'click') === 'manual') {
       hint.textContent = L.manualHint;
@@ -1435,7 +1451,9 @@
     var prev = makeTourBtn('prev', L.prev, '');
     if (state.tour.index === 0) prev.disabled = true;
     actions.appendChild(prev);
-    actions.appendChild(makeTourBtn('next', state.tour.index === total - 1 ? L.finish : L.next, 'proto-ui-btn-primary'));
+    var next = makeTourBtn('next', state.tour.index === total - 1 ? L.finish : L.next, 'proto-ui-btn-primary');
+    next.disabled = needsResult;
+    actions.appendChild(next);
     actions.appendChild(makeTourBtn('exit', L.exitTour, ''));
 
     panel.appendChild(head);
@@ -1446,7 +1464,7 @@
 
   function onTourPanelClick(ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-tour]') : null;
-    if (!btn) return;
+    if (!btn || btn.disabled) { return; }
     var act = btn.getAttribute('data-tour');
     if (act === 'prev') showTourStep(state.tour.index - 1);
     else if (act === 'next') showTourStep(state.tour.index + 1);
@@ -1455,7 +1473,7 @@
   }
 
   function handleTourAction(type, ev) {
-    if (!state.tour.active || state.tour.complete) return;
+    if (!state.tour.active || state.tour.complete || state.tour.waitForView) { return; }
     var step = tourSteps[state.tour.index];
     if (!step) return;
     var advanceOn = step.advanceOn || 'click';
@@ -1463,8 +1481,9 @@
     var target = state.tour.targetEl;
     if (!target || !target.isConnected) return;
     var t = ev.target;
-    var related = target === t || target.contains(t) || (t && t.contains && t.contains(target));
-    if (!related) return;
+    // Only submit originates on an ancestor of the annotated control.
+    var fromForm = type === 'submit' && t.contains(target) && (!ev.submitter || target.contains(ev.submitter));
+    if (!target.contains(t) && !fromForm) { return; }
     var expected = state.tour.index;
     window.setTimeout(function () {
       if (!state.tour.active || state.tour.complete) return;

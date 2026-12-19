@@ -40,8 +40,9 @@ Use this before handing a prototype to the user. Check what can be observed; rep
 
 ## Walkthrough (when included)
 
-- [ ] Starts at step 1, switches to each step's `view`, highlights the correct target, and hides annotation cards/lines/pins while active.
-- [ ] Performing the real action on the target advances (for `advanceOn` click/input/change/submit); `manual` steps advance only with Next; Next/Previous/Finish/Exit all work.
+- [ ] Starts at step 1, follows product navigation, highlights the correct target, and hides annotation cards/lines/pins while active.
+- [ ] Test a rejected action, a pending action, and a successful retry where relevant. Verify that neither an attempted action nor Next can skip a required result. Check same-view success signals and actual navigation across views.
+- [ ] Reading steps advance manually. Previous, Finish, Restart, and Exit work where available.
 - [ ] Every step's title and body describe the action and expected result; every target resolves without warnings.
 - [ ] Finishing shows the completion panel; exiting returns to annotation mode or clean mode cleanly.
 
@@ -49,7 +50,7 @@ Use this before handing a prototype to the user. Check what can be observed; rep
 
 - [ ] Each note explains purpose, interaction/state rules, and relevant edge cases — enough for a developer to implement without guessing behavior.
 - [ ] Notes describe behavior actually demonstrated in the prototype; no future plans or unreachable states.
-- [ ] No implementation advice, component/framework suggestions, or CSS prescriptions; no visual descriptions.
+- [ ] Notes omit implementation advice and obvious static styling. Explain visual changes when they communicate behavior.
 - [ ] No obvious or decorative notes; repeated instances are covered by one note; related notes are split by feature point.
 - [ ] Titles name the feature using the interface's own terms; targets point at the specific control or region, not a backdrop or outer wrapper; `view` is set where the target is state-specific.
 - [ ] Each collapsed card has a concise, accurate summary: an explicit `summary` where the first body sentence would make a weak teaser, or a readable derived fallback; summaries do not contradict the body.

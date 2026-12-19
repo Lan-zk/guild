@@ -14,3 +14,8 @@
 
 - Build a targeted prompt set and inspect both skill activation and task results. [OpenAI's guide to testing Agent Skills](https://developers.openai.com/blog/eval-skills)
 - See a worked authoring workflow that compares a draft against a baseline on the same tasks. [Anthropic's skill-creator source](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)
+
+## Model and host changes
+
+- Check what reaches the model during selection in [Codex](https://learn.chatgpt.com/docs/build-skills) and [Claude Code](https://code.claude.com/docs/en/skills). Defaults and listing budgets vary.
+- Compare [SkillsBench](https://arxiv.org/abs/2602.12670) with [SWE-Skills-Bench](https://arxiv.org/abs/2603.15401) for evidence that task mix and setup affect gains. [A small study of skill rewrites](https://arxiv.org/abs/2612.08318) illustrates why an unassisted baseline matters. Measure the target workflow before generalizing.

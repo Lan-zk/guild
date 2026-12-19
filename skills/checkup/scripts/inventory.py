@@ -124,7 +124,8 @@ FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
 def read_text_safe(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace")
+    # Preserve CRLF so UTF-8 byte counts match files written on Windows.
+    return path.read_bytes().decode("utf-8", errors="replace")
 
 
 def rel_posix(path: Path, root: Path) -> str:
@@ -264,9 +265,9 @@ def classify_rule(path: Path, root: Path, text: str) -> str:
         fm, _, _, _ = parse_frontmatter(text)
         if any(k in fm for k in ("paths", "globs", "applyTo")):
             return "path-scoped"
-        return "always"
+        return "unscoped"
     if path.parent.resolve() == root.resolve() or rel == ".github/copilot-instructions.md":
-        return "always"
+        return "unscoped"
     return "nested"
 
 
@@ -290,7 +291,7 @@ def inspect_rules(root: Path, include_global: bool, max_depth: int) -> dict[str,
             "thin_pointer": thin,
         }
         project_entries.append(entry)
-        if scope in ("always", "nested") and path.name in RULE_FILENAMES:
+        if scope in ("unscoped", "nested") and path.name in RULE_FILENAMES:
             parent_rel = rel_posix(path.parent, root) if path.parent.resolve() != root.resolve() else "."
             by_dir.setdefault(parent_rel, []).append(entry)
 
@@ -387,10 +388,8 @@ def scan_skill_roots(roots: list[Path], base_for_rel: Path | None) -> tuple[list
                 issues.append(f"name_mismatch:{name}!={child.name}")
             if not desc:
                 issues.append("missing_description")
-            elif len(desc.encode("utf-8")) > 350:
-                issues.append("oversized_description")
-            if body_bytes > 8192 and refs_count == 0:
-                issues.append("large_body_without_references")
+            elif len(desc) > 1024:
+                issues.append("description_exceeds_1024_characters")
 
             record = {
                 "name": name or child.name,
@@ -782,72 +781,37 @@ def check_dead_links(root: Path, files: list[Path]) -> list[dict[str, Any]]:
     return dead
 
 
-def compute_budget(
-    rules: dict[str, Any], skills: dict[str, Any], memory: list[dict[str, Any]]
-) -> dict[str, Any]:
-    def sum_bytes_lines(items: list[dict[str, Any]], b_key: str, l_key: str | None) -> tuple[int, int]:
-        total_b = sum(int(it.get(b_key, 0)) for it in items)
-        total_l = sum(int(it.get(l_key, 0)) for it in items) if l_key else 0
-        return total_b, total_l
+def file_sizes(
+    rules: dict[str, Any], skills: dict[str, Any], memory: list[dict[str, Any]], include_global: bool
+) -> dict[str, int]:
+    # Hosts select different subsets of these files and may truncate their listings.
+    sizes = {}
+    scopes = ["project"]
+    if include_global:
+        scopes.append("global")
+        sizes["memory_index_bytes"] = sum(m["bytes"] for m in memory)
 
-    proj_always = [r for r in rules["project"] if r["scope"] == "always"]
-    proj_scoped = [r for r in rules["project"] if r["scope"] == "path-scoped"]
-    pa_b, pa_l = sum_bytes_lines(proj_always, "bytes", "lines")
-    ps_b, ps_l = sum_bytes_lines(proj_scoped, "bytes", "lines")
-    pskill_b, _ = sum_bytes_lines(skills["project"], "frontmatter_bytes", None)
-    pskill_body_b, _ = sum_bytes_lines(skills["project"], "body_bytes", None)
-
-    gr_b, gr_l = sum_bytes_lines(rules["global"], "bytes", "lines")
-    gskill_b, _ = sum_bytes_lines(skills["global"], "frontmatter_bytes", None)
-    mem_b, mem_l = sum_bytes_lines(memory, "bytes", "lines")
-
-    always_project_b = pa_b + pskill_b
-    always_global_b = gr_b + gskill_b + mem_b
-
-    return {
-        "project_always_rules": {"bytes": pa_b, "lines": pa_l},
-        "project_path_scoped_rules": {"bytes": ps_b, "lines": ps_l},
-        "project_skill_frontmatter": {"bytes": pskill_b, "count": len(skills["project"])},
-        "project_skill_bodies_on_demand": {"bytes": pskill_body_b},
-        "project_always_total": {"bytes": always_project_b, "est_tokens": always_project_b // 4},
-        "global_rules": {"bytes": gr_b, "lines": gr_l},
-        "global_skill_frontmatter": {"bytes": gskill_b, "count": len(skills["global"])},
-        "global_memory_index": {"bytes": mem_b, "lines": mem_l},
-        "global_always_total": {"bytes": always_global_b, "est_tokens": always_global_b // 4},
-    }
+    for scope in scopes:
+        sizes[f"{scope}_rule_bytes"] = sum(r["bytes"] for r in rules[scope])
+        sizes[f"{scope}_frontmatter_bytes"] = sum(s["frontmatter_bytes"] for s in skills[scope])
+        sizes[f"{scope}_skill_body_bytes"] = sum(s["body_bytes"] for s in skills[scope])
+    return sizes
 
 
 def format_text(report: dict[str, Any]) -> str:
     lines: list[str] = []
-    b = report["budget"]
+    sizes = report["file_sizes"]
     lines.append(f"=== CHECKUP INVENTORY: {report['project_root']} ===")
     lines.append("")
-    lines.append("[ALWAYS-LOADED BUDGET]")
-    lines.append(
-        f"  Project always rules : {b['project_always_rules']['bytes']} B ({b['project_always_rules']['lines']} lines)"
-    )
-    lines.append(
-        f"  Project scoped rules : {b['project_path_scoped_rules']['bytes']} B ({b['project_path_scoped_rules']['lines']} lines)"
-    )
-    lines.append(
-        f"  Project skills (fm)  : {b['project_skill_frontmatter']['bytes']} B ({b['project_skill_frontmatter']['count']} skills)"
-    )
-    lines.append(
-        f"  Project always total : {b['project_always_total']['bytes']} B (~{b['project_always_total']['est_tokens']} tokens)"
-    )
+    lines.append("[FILE SIZES — runtime context usage unknown]")
+    for scope in (("project", "global") if report["include_global"] else ("project",)):
+        lines.append(
+            f"  {scope.title()} rules: {sizes[scope + '_rule_bytes']} B"
+            f" | skill frontmatter: {sizes[scope + '_frontmatter_bytes']} B"
+            f" | skill bodies: {sizes[scope + '_skill_body_bytes']} B"
+        )
     if report["include_global"]:
-        lines.append(
-            f"  Global rules         : {b['global_rules']['bytes']} B ({b['global_rules']['lines']} lines)"
-        )
-        lines.append(
-            f"  Global skills (fm)   : {b['global_skill_frontmatter']['bytes']} B ({b['global_skill_frontmatter']['count']} skills)"
-        )
-        lines.append(
-            f"  Global memory index  : {b['global_memory_index']['bytes']} B ({b['global_memory_index']['lines']} lines)"
-        )
-        lines.append(
-            f"  Global always total  : {b['global_always_total']['bytes']} B (~{b['global_always_total']['est_tokens']} tokens)"
-        )
+        lines.append(f"  Memory indexes across projects: {sizes['memory_index_bytes']} B")
 
     lines.append("")
     lines.append("[RULES]")
@@ -965,7 +929,6 @@ def main() -> int:
     link_scan_files.extend(sorted(root.glob("README*.md")))
     dead_links = check_dead_links(root, link_scan_files)
 
-    budget = compute_budget(rules, skills, memory)
     coverage_gaps = list(config_gaps)
     if not args.include_global:
         coverage_gaps.append("global_surfaces_skipped (pass --global to inspect user-level rules, skills, configs, and memory)")
@@ -975,7 +938,7 @@ def main() -> int:
     report = {
         "project_root": root.as_posix(),
         "include_global": args.include_global,
-        "budget": budget,
+        "file_sizes": file_sizes(rules, skills, memory, args.include_global),
         "rules": rules,
         "skills": skills,
         "configs": configs,

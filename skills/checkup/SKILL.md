@@ -1,58 +1,32 @@
 ---
 name: checkup
-description: Audit, prune, and maintain agent setups — rules, skills, memory, hooks, MCP, docs, and verifiers. Use when cleaning up instructions, migrating models, trimming always-loaded context, or checking rule-doc-verifier drift. Not for app code review or single-skill design.
+description: Audit or maintain an agent setup when changing models, pruning instructions, investigating context costs, or checking drift between rules, tools, docs, and verifiers.
 ---
 
-Audit the full stack that shapes agent behavior — instructions, skills, runtime guardrails, engineering docs, and automated verifiers — and slim or realign it without losing real constraints.
+Help the agent follow the right constraints with less unnecessary work. Preserve security and credential boundaries, gates on irreversible or external actions, explicit user preferences, and business invariants.
 
-## Posture and Scope
+## Scope the investigation
 
-- **Read-only until confirmed.** Complete inventory, diagnosis, and a change ledger first. Apply edits only after the user confirms the ledger, even when the request asks to clean up immediately.
-- **Scope explicitly.** Default to the current repository. Include user-level (`--global`) rules, skills, configs, and memory when asked to audit personal/global setup or cross-project rules.
-- **Track coverage gaps.** Distinguish inspected surfaces from uninspected or unavailable ones (for example, UI-only custom instructions, platform memory, or unprobed live MCP servers). Never report missing data as healthy.
+Start with the requested files or behavior in the current repository. Follow dependencies that could change the conclusion. For a full audit, consider rules, skills, memory, permissions, hooks, MCP, runtime settings, engineering docs, and automated checks together. Include personal or cross-project settings only when requested.
 
-## 1. Inventory (read-only)
-
-Run the cross-platform inventory script against the repository root (pass `--global` to include user-level surfaces, `--json` for structured output):
+For a broad survey, run the bundled read-only inventory with Python 3 from the repository root:
 
 ```bash
 python3 <skill-dir>/scripts/inventory.py .
 ```
 
-If Python 3 is unavailable, inspect the same surfaces manually with read-only file and search tools.
+Use `--json` for structured output and `--global` for authorized user-level inspection. Direct inspection is sufficient for focused questions or when Python is unavailable. See [client surfaces](references/surfaces.md) for candidate locations and host-specific checks.
 
-Separate what is discovered into three tiers:
-1. **Always-loaded context** (paid on every turn): active root/global rules, path-scoped rules that match broad globs, all skill frontmatter descriptions, and memory index files.
-2. **On-demand context**: skill bodies, `references/`, and docs reached via pointers.
-3. **Executable & verification surfaces**: permissions, hooks, MCP configs, runtime/model parameters, test/lint/CI entrypoints, and engineering docs.
+## Judge the effect
 
-List non-editable surfaces (UI custom instructions, host-managed memory) separately so the user knows they exist and can review them manually.
+Treat inventory results as leads. The JSON field `file_sizes` reports UTF-8 bytes for the inspected scopes. An `unscoped` rule has no detected path filter. Its applicability depends on the host. To assess context cost, establish which host, version, scope, and settings apply. Separate actual runtime measurements from estimates and unknowns. Check discovery, precedence, and truncation before attributing cost or recommending cuts.
 
-## 2. Full-Stack Diagnosis
+Ask which failure a rule prevents and what useful behavior it might block on the current model. Prefer a reliable place for each constraint, including mechanical enforcement where appropriate. Check relevant claims against actual commands, files, and verifiers. See [diagnostic criteria](references/diagnosis.md) for common failure patterns and placement tradeoffs.
 
-Consult [`references/diagnosis.md`](references/diagnosis.md) for the diagnostic criteria and layer-placement rules, and [`references/surfaces.md`](references/surfaces.md) when resolving client-specific paths or precedence.
+## Act within scope
 
-Diagnose across four coupled layers:
-- **Instruction quality & model migration**: Flag rules written as workarounds for weaker models — no-op defaults, mandatory pre-read rituals, over-braking stops, step-by-step recipes, stale model/mode parameters, emotional/shouting phrasing, duplicates/conflicts, and environment caches that go stale.
-- **Context budget & layer placement**: Place each surviving rule in the lowest-cost layer that triggers reliably (global rules, project guide, skill + `references/`, script, or hook/verifier). Keep one canonical source per fact and replace inline walls with front-loaded conditional pointers.
-- **Prose vs. mechanical guardrails**: Markdown guides judgment; zero-exception mechanical invariants (secrets, generated files, destructive commands, formatting/types) belong in permissions, hooks, linters, or CI.
-- **Docs & verifier coupling**: Check that commands, file paths, and invariants claimed in rules and engineering docs match real build/test/lint/CI entrypoints. Flag unverified critical rules, stale docs, dead local links, parallel unlinked guides, and CI filters that skip guidance-only changes.
+For a review, report the most consequential findings with evidence, impact, recommended changes, and material coverage gaps. Keep reviews read-only. If the user wants to approve a plan first, wait for that approval.
 
-**Hard-preservation floor:** Never compress or drop security and credential boundaries, irreversible or external action gates (delete, payment, publish, privilege change, history rewrite), explicit user preferences, or real business invariants. Keep order of priority: constraint preserved > right layer > fewer words.
+For authorized maintenance, make the requested changes directly. Resolve consequential ambiguities before acting and respect separate authorization requirements for deletion, external actions, and privilege changes. When moving a constraint, establish that its destination applies in the right circumstances before removing the original.
 
-## 3. Report & Change Ledger
-
-Present the findings concisely in the user's language:
-1. **Context budget summary**: always-loaded bytes/lines/estimated tokens vs. on-demand volume (current project and global if inspected).
-2. **Prioritized findings**: each naming the misaligned layer, concrete `file:line` or config evidence, and impact.
-3. **Change Ledger**: one row per proposed change with `location`, `action` (`keep` | `fix` | `edit` | `move` | `delete` | `harden`), `destination` (for `move` or `harden`), and `reason`.
-4. **Coverage gaps**: surfaces skipped, unparseable, or outside filesystem access.
-
-Stop here and wait for the user to confirm or adjust the ledger before editing any file.
-
-## 4. Apply & Verify (after confirmation only)
-
-Apply only the confirmed ledger rows:
-- **Move whole before compressing** so constraints are not lost during rewrites.
-- **State precedence clearly** when merging overlapping rules: active user instructions override standing skill guidance on conflict.
-- **Re-run** `python3 scripts/inventory.py` (or manual checks) after edits to verify reduced always-loaded budget, zero new broken local links, valid skill frontmatter, and intact safety boundaries. Run the repository's own verifiers or doc-sync checks when defined.
+Verify the affected behavior, links, and repository checks as applicable. State what changed, what was verified, and what remains uncertain. An uninspected surface has unknown status.

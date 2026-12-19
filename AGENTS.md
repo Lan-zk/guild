@@ -15,6 +15,10 @@ skills/<skill-name>/references/   # optional docs loaded on demand
 skills/<skill-name>/assets/       # optional templates and media
 ```
 
+## Skill design
+
+Give the model what it needs to do better, and leave it free to find the best way. Anchor guidance in a real task and a gap in the target model or environment. For each constraint, weigh the failure it prevents against the better approaches it might block. Preserve the conditions essential to correctness, authorization, and the promised deliverable. See [skills-design](skills/skills-design/SKILL.md) for evaluation guidance.
+
 ## Skill conventions
 
 - One directory per skill: `skills/<kebab-case-name>/`.
@@ -28,7 +32,7 @@ skills/<skill-name>/assets/       # optional templates and media
   ```
 
 - `name` must match the directory name and be unique in the repository.
-- The `description` is how agents decide to load the skill; make it specific about trigger conditions.
+- Choose a recognizable name and specify trigger conditions in `description`. Some hosts initially show only names and locations.
 - Skills must be self-contained: reference bundled files by paths relative to the skill directory. Large reference material goes in `references/`, not inline in `SKILL.md`.
 - Never rely on absolute paths, secrets, or environment state that is not documented in the skill.
 

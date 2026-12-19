@@ -1,22 +1,15 @@
-# Claude Code isolation recipe
+# Claude Code isolation
 
-Use when the host is Claude Code and the `claude` CLI is available. Requires an existing Claude Code login; `--bare` still reuses it.
+Check `claude --help` and the [bare mode documentation](https://code.claude.com/docs/en/headless) for the installed version. Bare mode skips subscription and OAuth login. For the Anthropic API it requires an existing `ANTHROPIC_API_KEY` or an `apiKeyHelper` supplied through settings. Supported third-party providers use their own credentials. If authentication is unavailable, choose another isolated session. Keep secrets out of the brief.
+
+From an empty temporary directory outside the project, with the brief and observer protocol supplied as text:
 
 ```bash
-cd <tempdir>
-claude --bare -p "<brief>" \
+claude --bare -p "$brief" \
   --disable-slash-commands \
-  --system-prompt "<observer role and protocol>"
+  --system-prompt "$observer_protocol"
 ```
 
-Add only what the run needs:
+Bare mode skips automatic discovery of project guidance, memory, and MCP servers. It also skips ordinary hooks. If the run depends on those controls, use a different setup. Keep permissions narrow. Restrict available tools to the authorized UI operations and return the account through stdout. For MCP, supply the needed server with `--mcp-config` and `--strict-mcp-config`. Avoid adding the project with `--add-dir`.
 
-- **MCP operation tool:** `--mcp-config <tempdir>/mcp.json --strict-mcp-config`. Under `--strict-mcp-config`, only the servers in that file load; do not copy the project's full MCP config.
-- **CLI operation tool:** it must be on the process `PATH` and reachable through Bash. Nothing extra is needed, and the empty working directory keeps project files out of reach.
-- **Permissions:** grant the tool calls the run needs with the host's usual flags (for example `--permission-mode` or `--allowedTools`), or use `--dangerously-skip-permissions` in a disposable environment.
-
-What `--bare` does: skips `CLAUDE.md` and memory files, skills, hooks, subagent discovery, and automatic MCP discovery; it still reads settings and permission rules. Run from the empty temporary directory and do **not** pass the project directory with `--add-dir` — that loads skills from the added directory.
-
-Verify with a cheap dry run asking the agent to list any project instructions, skills, or files it can see before trusting a real run.
-
-**Degraded fallback:** a subagent started inside the main session is context-fresh but inherits `CLAUDE.md`/`AGENTS.md`, MCP tools, and the project working directory. If you use it, say so in the brief and record the isolation gap in your analysis.
+Check inherited context and tools before testing. A working directory does not confine shell or filesystem access.

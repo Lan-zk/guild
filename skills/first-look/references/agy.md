@@ -1,15 +1,11 @@
-# Antigravity CLI (agy) isolation recipe
+# Antigravity CLI isolation
 
-Use when the host has Google Antigravity's `agy` CLI. Verified against local `agy 1.0.3`; newer versions add flags (see `agy -p --help` on the installed version). Headless mode needs a prior interactive `agy` login.
+Check `agy -p --help` for installed flags and use an already authenticated environment. From an empty temporary directory outside the project, with the brief supplied as text:
 
 ```bash
-cd <tempdir>
-agy -p "<brief>" --print-timeout 30m --dangerously-skip-permissions
+agy -p "$brief" --print-timeout 20m --sandbox --disable-slash-commands
 ```
 
-- **Working directory:** `agy` has no `--cd` flag; launch it with the empty temporary directory as the process working directory. Do not pass `--add-dir` for the project.
-- **Fresh conversation:** omit `--continue` / `-c` and `--conversation <id>`; without them a print-mode run does not resume prior context.
-- **Timeout:** set `--print-timeout` explicitly — defaults vary by version.
-- **Permissions:** headless runs cannot answer approval prompts; unapproved actions are denied and the run continues. Pre-grant only the needed operations in `~/.gemini/antigravity-cli/settings.json` (`permissions.allow`), or use `--dangerously-skip-permissions` in a disposable environment. `--sandbox` adds terminal restrictions but can also block a browser or computer-use tool.
-- **Operation tools:** an MCP or CLI tool must already be configured for `agy` or available on the process `PATH`. Newer versions expose `--output-format`, `--mode`, `--model`, `--agent`, and `--json-schema`; do not pass `--agent` unless you intend to load that agent's definition.
-- **Context loading caveat:** the CLI docs do not document whether project instruction files, skills, or global memory from the working directory or home are loaded in print mode. The empty directory removes the project side; inspect `~/.gemini/antigravity-cli/` for global memory or agent config if they exist. Start with a cheap dry run that asks the agent to list any instructions, skills, memory, or files it can see, and record the observed isolation level.
+Adjust the timeout to the agreed budget. Start a fresh conversation without continuing an existing one, adding the project directory, or loading a product-specific agent. Verify the selected workspace, inherited instructions, memory, and tools before relying on isolation.
+
+Use only authorized UI operations available to the session. The sandbox restricts terminal access and may block a required tool. If necessary, switch to a suitable isolated environment or report the limitation. Capture the report from stdout.

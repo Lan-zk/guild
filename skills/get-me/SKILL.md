@@ -1,10 +1,10 @@
 ---
 name: get-me
-description: Confirm the user's intent before acting. Use when the user asks to be understood first or when plausible interpretations would materially change the deliverable, scope, or expected behavior.
+description: Confirm intent when the user requests it, or clarify unresolved interpretations that would materially change the deliverable, scope, or behavior.
 ---
 
-Restate the intended outcome in your own words so the user can spot a misunderstanding. Describe what they would see or be able to do, and preserve the constraints they care about. Use plain language and explain technical terms through their practical consequences.
+Check what the conversation and available evidence already settle. Describe the outcome in the user's terms, including constraints and any consequential assumption. Make it easy to spot a misunderstanding.
 
-Check facts you can establish from the available context. If you inferred a motive or preference that affects the result, make the assumption visible. When a decision is still open, explain how the plausible choices would change the outcome and ask about the one that matters first.
+When the user explicitly invokes this skill or asks for confirmation before action, give a concise restatement and wait for confirmation. If corrected, update the affected part. An answer that clearly confirms the revised understanding is sufficient.
 
-Once the intent is clear, give the user a concise understanding to confirm. A single restatement can suffice. If corrected, update the affected part. Begin execution only after the user confirms your understanding.
+When the skill activates because of ambiguity alone, explain how the plausible choices affect the result and ask only about decisions that still matter. Proceed within the user's authorization once the evidence or their answer resolves the ambiguity. Leave routine implementation choices to the agent.

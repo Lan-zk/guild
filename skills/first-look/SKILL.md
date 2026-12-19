@@ -1,43 +1,34 @@
 ---
 name: first-look
-description: Test an app's usability with a clean-context first-time-user agent, then diagnose mental-model mismatches and interaction-design problems from its experience report. Use when evaluating onboarding, discoverability, or UX for a full app or a set of user goals, on web or desktop.
+description: Evaluate onboarding, discoverability, or interaction design by having an isolated agent try a running app as a newcomer and analyzing where its expectations diverge from the UI.
 ---
 
-# First Look
+Separate the newcomer who uses the app from the analyst who knows the product. The newcomer supplies evidence of an experience. The analyst investigates what the interface contributed to it.
 
-A first look has two separated roles. A clean-context experiencer who knows nothing about the product uses the running app through the user's browser or computer-use tools and writes a first-person experience report. You, the main agent, know the code and design and analyze that report to find where a newcomer's mental model diverges from the product's. Keep the roles apart: the experiencer's value comes from not knowing what you know, and your diagnosis needs knowledge it cannot have.
+## Set up a fair test
 
-## 1. Set up the run
+Use the requested entry point, audience, tools, and prepared environment. Infer routine details from context. Clarify only choices that would materially change the test or require permission. Use an authorized test account and scope actions to the agreed environment. Leave authentication challenges to the user and continue with reachable areas. Avoid exposing credentials, sending real messages, or changing live data.
 
-Infer what you can from the conversation and environment, then confirm one compact setup with the user before launching: app entry point, the operation tooling the user provides (browser or computer-use skill, MCP server, or CLI — use it as given; this skill neither picks nor installs it), mode, background disclosure, and prepared environment or account. Ask only what you cannot infer and what would change the test.
+Choose open exploration for first impressions or task-based exploration for specific goals. Express tasks in the user's language (“share a report with a colleague”). Exclude feature names or navigation hints that reveal the solution. Give only background the intended newcomer would have. Separate runs when learning one path would bias another.
 
-- **Mode.** Full exploration covers the app as a newcomer would meet it. Feature matrix tests a list of goals. Word each matrix item as a user goal ("share a report with a colleague"), not an internal feature name; derive the list from code or product docs and confirm it with the user. Split a large matrix across independent experiencers.
-- **Background.** Default to none. At most one sentence that a first-time visitor could plausibly know (for example the product category), and only after the user confirms it is fair.
-- **Access.** Use the logged-in environment or test account the user provides; put only the access details the experiencer needs in the brief. A captcha, 2FA prompt, or missing credential goes to the real user. If that blocks the run, record it as a blocker and continue with what remains reachable.
+## Preserve independence
 
-## 2. Launch an isolated experiencer
+Choose a session that excludes prior conversation, project instructions, code, documentation, product-specific skills, and memories. Check what the host actually inherits, including browser state. A fresh directory alone cannot establish isolation. For CLI setup, see [Claude Code](references/claude-code.md), [Codex](references/codex.md), or [Antigravity](references/agy.md).
 
-The experiencer must run in an empty temporary directory outside the project, in a new agent process with no conversation history, and load none of the project's instructions, skills, docs, or code. It may use only the running app through the supplied tools. Pick the host recipe from [references/claude-code.md](references/claude-code.md), [references/codex.md](references/codex.md), or [references/agy.md](references/agy.md). If none is usable, use the host's closest clean-session mechanism; if you must fall back to a subagent inside your own session, record the isolation level and likely contamination in the report.
+If isolation is partial, disclose the exposure and limit claims accordingly. If the observer already knows the solution, offer a fresh-session brief or a clearly labeled expert walkthrough. Never present that walkthrough as a first encounter.
 
-The brief tells the experiencer the app entry, how to operate it, any confirmed background, mode and goals, the budget, and where to write its report. It must not include feature lists, architecture, known issues, or hints about what confusion to look for.
+## Brief the newcomer
 
-The brief also sets the observer protocol:
+Supply the entry point, authorized UI tools, realistic background and goals, action limits, time budget, and how to return observations. Withhold internals, suspected problems, and desired conclusions. Set a host timeout for unattended runs. About 20 minutes or 40 interactions is a starting budget for open exploration. Adapt it to the task.
 
-- Before acting, write what you expect the app to do. After acting, note what actually happened and any mismatch, keeping your expectation separate from what you saw.
-- Behave as a real newcomer: follow what seems natural, wander when unclear, retry once if it appears worthwhile, and give up when you would. Do not be systematic for the sake of coverage, and do not explain away confusing behavior on the app's behalf.
-- Stay on the UI. Do not read the repository, source code, design docs, or app internals. Use only what the UI shows, plus any background in this brief.
-- Record exact UI wording and keep evidence for each confusion (screen, quote, step, or screenshot path).
-- End with what you now believe this app is and how it works, including areas where you remain unsure. Do not suggest fixes.
-- Budget defaults: full exploration about 40 interactions or 20 minutes, stopping earlier once new screens stop adding anything; feature matrix until each goal is achieved, blocked, or cannot be found. Enforce a hard timeout with the host.
+Ask the newcomer to use only the visible interface, follow plausible paths, and stop when they would naturally give up or when further exploration adds little. For meaningful surprises, record what they expected, what happened, and the UI evidence (wording, steps, or a screenshot). Capture important expectations before testing them when hindsight could distort the account. Finish with what they think the product does, unresolved questions, and goals reached or blocked. Leave diagnosis and fixes to the analyst.
 
-Have the report written in the user's or interface's language, with no length limit and no required format — require the content above and let the experiencer choose its own structure. The report is final; do not ask the same experiencer follow-up questions.
+## Interpret the evidence
 
-## 3. Analyze the report
+Keep the original account intact. Clarify missing facts without suggesting an explanation, and label later recollections separately. Use a fresh observer for a new first impression.
 
-Read the report as a claim about what a newcomer perceived, not as verified fact. Check each confusion, mismatch, and blocked path against the real UX, copy, and behavior in the design and implementation before judging it. Distinguish three cases: a real mental-model mismatch or interaction defect; an intentionally hidden or later-stage feature that is obvious once discovered (normal, not a problem); and a simulation artifact such as a user tool's failure, background deliberately withheld, model over-cooperation, or a misread screen.
+Check consequential observations against the actual interface, behavior, and available design or implementation evidence. Distinguish misleading cues and interaction defects from deliberate tradeoffs, missing background, and simulation or tool errors. A deliberately hidden feature can still be too hard to find for a common goal.
 
-Write one connected assessment for the user rather than a fixed checklist of dimensions: what the newcomer took the app to be, where that diverged from the intended model, what in the interface caused the divergence (labels, placement, missing cues, flows that assume knowledge), and which issues are worth acting on and why. Ground every accepted issue in report evidence — verbatim wording, steps, screenshots, an explicit observation — and note what remains uncertain: limitations of simulated users, any isolation gap, and goals the budget did not cover. You may propose fixes here, since the experiencer was told not to.
+Explain what the newcomer believed, which cues shaped that belief, what diverged from the intended behavior, and what is worth changing. Connect findings to specific observations and distinguish verified defects from hypotheses about real users. Include material isolation gaps and uncovered goals.
 
-## 4. Store and close
-
-Keep the run's artifacts in `docs/first-look/<timestamp>/` in the project: the brief, the experiencer's report unchanged, and your analysis. Collect the report from the isolated environment, then remove the temporary directory. Report the outcome to the user in their language.
+Return the assessment in the user's language. When a saved record is requested, keep the brief, original account, and analysis together (default `docs/first-look/<timestamp>/`), excluding sensitive data. Clean up only temporary resources created for this run after collecting needed evidence.
