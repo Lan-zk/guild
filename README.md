@@ -76,9 +76,12 @@ Skills live in [`skills/`](skills).
 | ----- | ----------- |
 | [checkup](skills/checkup/SKILL.md) | Audits or maintains agent rules, skills, memory, hooks, MCP, docs, and verifiers within the requested scope. Separates file sizes from runtime context usage. |
 | [first-look](skills/first-look/SKILL.md) | Uses an isolated agent to try an app as a newcomer, then checks its observations against the UI and distinguishes verified issues from hypotheses about users. |
-| [get-me](skills/get-me/SKILL.md) | Restates intent and waits when explicitly requested. Otherwise asks only about unresolved choices that would change the outcome. |
+| [get-me](skills/get-me/SKILL.md) | When asked, explains the problem and desired outcome in its own words and waits for confirmation. Otherwise asks only about unresolved choices that would change the result. |
+| [mentor](skills/mentor/SKILL.md) | Helps developers see overlooked assumptions and decide what to pursue next through candid feedback, relevant examples, and focused questions. |
 | [pinpoint](skills/pinpoint/SKILL.md) | Traces observed failures and regressions to evidence-backed causes, distinguishing alternatives that would change the diagnosis or fix. |
 | [proto-ui](skills/proto-ui/SKILL.md) | Builds an offline HTML prototype with interactive screens, expandable connector-line annotations, and optional walkthroughs that follow actual product outcomes. |
+| [reflect](skills/reflect/SKILL.md) | Reviews a conversation for lasting lessons and recommends specific, verifiable changes to skills, project guidance, personal settings, or automated checks. |
+| [sharpen](skills/sharpen/SKILL.md) | Rewrites a prompt with better evidence, methods, and success criteria while preserving the original scope and constraints. |
 | [skills-design](skills/skills-design/SKILL.md) | Designs and reviews skills by weighing the value and cost of constraints and comparing task outcomes with and without guidance. |
 | [sniff](skills/sniff/SKILL.md) | Performs a quick, read-only static review of specified code or uncommitted changes and reports actionable defects with credible triggers and consequences. |
 

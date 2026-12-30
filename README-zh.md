@@ -76,9 +76,12 @@ cp -r skills/<skill-name> ~/.claude/skills/
 | ---- | ---- |
 | [checkup](skills/checkup/SKILL.md) | 按需检查或维护智能体规则、技能、记忆、hooks、MCP、文档和校验工具，区分文件大小与运行时上下文用量。 |
 | [first-look](skills/first-look/SKILL.md) | 让隔离上下文的智能体首次试用应用，再对照实际界面核查体验记录，区分已验证的问题与对真实用户的推测。 |
-| [get-me](skills/get-me/SKILL.md) | 明确要求确认意图时，复述目标并等待确认。其他情况下只追问仍未解决且会改变结果的分歧。 |
+| [get-me](skills/get-me/SKILL.md) | 应用户要求，用自己的话说明用户想解决的问题和期望的结果，并等待确认。其他情况下只追问仍未解决且会改变结果的分歧。 |
+| [mentor](skills/mentor/SKILL.md) | 通过坦诚的反馈、相关案例和有针对性的追问，帮助开发者发现忽略的前提，判断下一步值得做什么。 |
 | [pinpoint](skills/pinpoint/SKILL.md) | 用证据追溯故障和回归的原因，优先区分会影响诊断或修复方案的不同解释。 |
 | [proto-ui](skills/proto-ui/SKILL.md) | 构建离线 HTML 原型，包含可交互界面、可展开的连线批注，以及跟随实际操作结果推进的可选漫游。 |
+| [reflect](skills/reflect/SKILL.md) | 从对话中提炼长期适用的经验，针对技能、项目规则、个人设置或自动化检查提出可验证的改进建议。 |
+| [sharpen](skills/sharpen/SKILL.md) | 保留原有任务范围和约束，重写提示词，明确可参考的原始资料、执行方法和验收标准。 |
 | [skills-design](skills/skills-design/SKILL.md) | 设计和评审 Agent Skills，权衡约束的收益与代价，对比有无技能指导时的任务结果。 |
 | [sniff](skills/sniff/SKILL.md) | 对指定代码或未提交改动进行轻量只读静态审查，只报告有可信触发条件和实际后果、值得修复的缺陷。 |
 
